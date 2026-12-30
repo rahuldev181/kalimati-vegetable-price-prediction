@@ -1,0 +1,17 @@
+# Data files (user must provide)
+data/*.csv
+
+# Outputs
+outputs/
+preprocessed_output/
+reports/
+models/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
