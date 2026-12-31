@@ -1,0 +1,45 @@
+{
+  "completed_utc": "2026-12-31T06:46:12.109643+00:00",
+  "cv_years": [
+    2021,
+    2022,
+    2023
+  ],
+  "selected_depth": 2,
+  "gru_epochs": 13,
+  "xgb_weights": [
+    0.45,
+    0.45,
+    0.45,
+    0.5,
+    0.6000000000000001,
+    0.65,
+    0.7000000000000001
+  ],
+  "last_data_date": "2026-06-20",
+  "target": "log price change",
+  "features": [
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_7",
+    "lag_14",
+    "lag_21",
+    "lag_28",
+    "lag_30",
+    "lag_365",
+    "mean_7",
+    "std_7",
+    "mean_14",
+    "std_14",
+    "mean_30",
+    "std_30",
+    "weekday",
+    "year_sin",
+    "year_cos",
+    "crop_id",
+    "fuel_Petrol_Price (NPR/L)",
+    "fuel_Diesel_Price (NPR/L)",
+    "festival"
+  ]
+}

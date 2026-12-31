@@ -1,17 +1,30 @@
-# Data files (user must provide)
-data/*.csv
-
-# Outputs
-outputs/
-preprocessed_output/
-reports/
-models/
-
-# Python
+# Python cache and compiled files
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-env/
+*.py[cod]
+*$py.class
+
+# Virtual environments and local Python metadata
+.venv/
 venv/
+env/
+.Python
+*.egg-info/
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary notebooks, checkpoints, and local scratch files
+.ipynb_checkpoints/
+*.tmp
+*.swp
+
+# Keep the uploaded data, trained models, reports, charts, and logs tracked.
+# They are part of this repository's reproducible project snapshot.

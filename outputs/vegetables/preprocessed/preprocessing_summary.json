@@ -1,0 +1,27 @@
+{
+  "preprocessing_status": "SUCCESS",
+  "output_directory": "E:\\veg\\preprocessed_output",
+  "total_commodities": 140,
+  "five_crops": [
+    "Cauli Local",
+    "Cabbage(Local)",
+    "Potato Red(Long)",
+    "Carrot(Local)",
+    "Tomato Small(Local)"
+  ],
+  "master_panel_rows": 22770,
+  "date_range": [
+    "2014-01-01",
+    "2026-06-20"
+  ],
+  "split": {
+    "train_end": "2023-12-31",
+    "val_end": "2024-12-31",
+    "test_end": "2026-06-20",
+    "ratio": "80/10/10"
+  },
+  "horizon": 7,
+  "stl_period": 365,
+  "kvpi_members": 36,
+  "kvpi_published_days": 4455
+}
