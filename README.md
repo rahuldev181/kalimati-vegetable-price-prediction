@@ -1,17 +1,20 @@
 # Kalimati Vegetable Price Prediction
 
-A Python-based forecasting pipeline for vegetable prices and the Kalimati Vegetable Price Index (KVPI) in Kathmandu, Nepal. The project combines historical market prices with fuel prices, weather, festival calendars, STL decomposition, XGBoost, GRU neural networks, and ensemble weighting to produce seven-day forecasts.
+A Python forecasting project for vegetable prices and the Kalimati Vegetable Price Index (KVPI) in Kathmandu, Nepal. The pipeline builds daily market-price features, trains multi-horizon XGBoost and GRU models, combines their predictions with horizon-specific weights, and exports seven-day forecasts.
 
-This repository contains both the source code and a working project snapshot: input datasets, trained model artifacts, evaluation outputs, forecast files, charts, logs, and reports.
+This repository contains the latest uploaded project snapshot, including source code, input data, trained model artifacts, forecast files, evaluation charts, and execution logs.
 
-## Project goals
+## What this project provides
 
-The project has two related forecasting products:
+### Kalimati Vegetable Price Index
 
-1. **Kalimati Vegetable Price Index (KVPI):** builds an all-item chain-linked index from market quotations and forecasts the next seven index levels.
-2. **Selected vegetable forecasts:** predicts seven daily horizons for five vegetables using pooled features and a combination of XGBoost and GRU models.
+The KVPI workflow builds an all-item price index from Kalimati market quotations. It uses 2014 average prices as a fixed base, links later-entering items at the prevailing index level, carries quotations forward for up to seven days, and rebases the 2014 mean to 100.
 
-The selected vegetables are:
+The latest snapshot includes 145 listed and included items, with no items excluded for missing valid quotations.
+
+### Selected vegetable forecasting
+
+The vegetable workflow produces seven daily horizons for:
 
 - `Cauli Local`
 - `Cabbage(Local)`
@@ -19,7 +22,7 @@ The selected vegetables are:
 - `Carrot(Local)`
 - `Tomato Small(Local)`
 
-Forecast values are generated in the original price unit represented by the source data, with the vegetable pipeline using `KG` as its unit.
+The latest included training run uses data through **2026-06-20**, walk-forward cross-validation folds for **2021, 2022, and 2023**, 2024 validation, and 2025 onward as the held-out test period.
 
 ## Repository structure
 
@@ -27,47 +30,49 @@ Forecast values are generated in the original price unit represented by the sour
 .
 ├── code/
 │   ├── run_all.py                         # Main pipeline runner
-│   ├── plot_results.py                    # Consolidated chart generation
-│   ├── forecast_charts.py                 # Forecast/evaluation charts
+│   ├── plot_results.py                    # Result and evaluation charts
+│   ├── forecast_charts.py                 # Forecast visualizations
 │   ├── kvpi/
 │   │   └── train_all_item_index.py        # KVPI construction and forecasting
 │   ├── vegetable/
-│   │   ├── vegetable_pipeline.py          # Shared preparation, training, forecast logic
+│   │   ├── vegetable_pipeline.py          # Shared preparation and modeling logic
 │   │   ├── preprocess_data.py              # Feature-panel export
-│   │   ├── train_models_single.py         # Vegetable model training entry point
+│   │   ├── train_models_single.py         # Vegetable training entry point
 │   │   ├── generate_forecast_and_report.py# Forecast entry point
-│   │   └── test_pipeline.py               # Pipeline checks
+│   │   └── test_pipeline.py               # Artifact validation tests
 │   └── modular/
 │       └── run_all.py                     # Compatibility runner
-├── data/                                   # Source CSV data used by the snapshot
-├── models/                                 # Trained model artifacts and configurations
-├── outputs/                                # Forecasts, metrics, charts, logs, and reports
-├── docs/
-│   ├── vegetable_pipeline.md               # Technical pipeline notes
-│   ├── vegetable_requirements.txt          # Historical dependency list
-│   └── source_before_unification.zip       # Earlier source snapshot
+├── data/
+│   ├── kalimati_2014_today_English_cleaned.csv
+│   ├── Nepal_Fuel_Prices_Merged.csv
+│   └── Nepal_Calendar_Festivals_2070-2083.csv
+├── models/
+│   ├── kvpi/                              # KVPI XGBoost and GRU artifacts
+│   └── vegetables/forecast_v2/             # Vegetable XGBoost and GRU artifacts
+├── outputs/
+│   ├── charts/                             # Evaluation and forecast charts
+│   ├── kvpi/                               # Index forecasts, metrics, and metadata
+│   ├── logs/                               # Stage logs
+│   └── vegetables/forecast_v2/             # Vegetable features, metrics, and forecasts
 ├── requirements.txt
+├── README.md
 └── .gitignore
 ```
 
 ## Technology stack
 
 - Python 3.10 or newer recommended
-- pandas and NumPy for data preparation
-- scikit-learn and statsmodels for preprocessing and STL decomposition
-- XGBoost for horizon-specific gradient-boosting regressors
-- PyTorch for the GRU sequence model
+- pandas and NumPy for data loading and feature engineering
+- scikit-learn and statsmodels for preprocessing and time-series features
+- XGBoost for horizon-specific regression models
+- PyTorch for GRU sequence models
 - joblib for model serialization
 - matplotlib and seaborn for charts
 - openpyxl for Excel forecast exports
 
-Install the dependencies with:
+## Installation
 
-```bash
-python -m pip install -r requirements.txt
-```
-
-For a clean setup, use a virtual environment:
+Create an isolated environment and install the project dependencies:
 
 ```bash
 python -m venv .venv
@@ -77,7 +82,22 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-## Quick start
+The declared dependencies are:
+
+```text
+pandas>=2.0
+numpy>=1.24
+xgboost>=2.0
+torch>=2.0
+joblib>=1.3
+openpyxl>=3.1
+matplotlib>=3.7
+seaborn>=0.13
+scikit-learn>=1.3
+statsmodels>=0.14
+```
+
+## Running the pipeline
 
 Run the maintained pipeline from the repository root:
 
@@ -85,170 +105,150 @@ Run the maintained pipeline from the repository root:
 python code/run_all.py
 ```
 
-The runner executes the main stages in sequence:
-
-1. vegetable preprocessing
-2. KVPI index training and forecasting
-3. selected-vegetable model training and forecasting
-4. chart generation
-5. pipeline tests
-
-Run one stage at a time when iterating:
+The full runner executes preprocessing, KVPI training, selected-vegetable training and forecasting, chart generation, and tests. Individual stages can be run while developing:
 
 ```bash
 python code/run_all.py --only preprocess
 python code/run_all.py --only index
 python code/run_all.py --only vegetables
+python code/run_all.py --only forecast
 python code/run_all.py --only charts
 python code/run_all.py --only test
 ```
 
-The convenience option below runs the two model-training stages:
+To run the two model-training stages together:
 
 ```bash
 python code/run_all.py --only train
 ```
 
-The scripts write stage logs to `outputs/logs/`. If a stage fails, inspect its log before rerunning it.
+Logs are written to `outputs/logs/`. The runner streams each stage to the terminal and records the same output in its stage-specific log file.
 
-## Pipeline design
+## Pipeline workflow
 
-### 1. Data preparation
+### 1. Market-price preparation
 
-The raw Kalimati price file is parsed into dates, commodities, units, and numeric average prices. Invalid dates, non-positive prices, and unusable quotations are removed. The vegetable pipeline pivots the data into daily commodity series and forward-fills missing observations for up to seven days.
+The price data is cleaned by parsing dates, normalizing commodity names and units, converting average prices to numeric values, removing invalid quotations, and creating daily commodity series. Missing observations can be carried forward for up to seven days where the pipeline allows it.
 
-The supporting data sources are aligned by date:
+The supporting datasets are:
 
-- `data/kalimati_2014_today_English_cleaned.csv` — historical Kalimati market prices
-- `data/Nepal_Fuel_Prices_Merged.csv` — fuel-price history and freight-related features
-- `data/Weather_Final_cleaned.csv` — Kathmandu Valley weather data used by the broader feature workflow
-- `data/Nepal_Calendar_Festivals_2070-2083.csv` — festival indicators and calendar effects
+- `kalimati_2014_today_English_cleaned.csv` — historical Kalimati market prices
+- `Nepal_Fuel_Prices_Merged.csv` — fuel-price history used as a supporting market feature
+- `Nepal_Calendar_Festivals_2070-2083.csv` — festival indicators and calendar features
 
 ### 2. Feature engineering
 
-The models use causal features derived from price history and supporting data, including:
+The models use causal features derived from price history and supporting data:
 
 - lagged log-price changes
-- rolling means and rolling volatility
-- momentum and percentage-change features
-- STL trend, seasonal, and residual components
-- lagged fuel-price features
-- festival indicators and calendar harmonics
-- weekday and annual seasonal signals
+- rolling means and rolling standard deviations
+- short- and long-window momentum
+- weekday features
+- annual sine/cosine calendar features
+- one-day-lagged fuel-price values
+- festival indicators
+- crop identifiers for pooled vegetable modeling
 
-Fuel variables are lagged by one day in the vegetable pipeline so the model does not assume that same-day fuel information was available when the market price was published.
+The vegetable model targets log price changes for horizons `t+1` through `t+7`. Predictions are converted back to price levels for the exported forecast files.
 
-### 3. KVPI construction
+### 3. XGBoost model
 
-The index pipeline uses 2014 average prices as its base where available. Commodities that enter later are linked to the prevailing index level at first valid observation. Available item relatives are equally weighted, with up to seven days of carry-forward, and the 2014 mean is rebased to 100.
+Seven XGBoost regressors are trained, one for each forecast horizon. The selected tree depth is chosen from walk-forward validation candidates. The latest vegetable training metadata records a selected depth of `2`.
 
-The process also creates `outputs/kvpi/basket_audit.json`, which records the number of listed and included items and identifies items without valid quotations.
+### 4. GRU model
 
-### 4. Model training
+The GRU model receives normalized recent price sequences and predicts multiple future log changes. Training uses deterministic seeds and validation-based early stopping where configured. The latest vegetable model was trained for 13 selected epochs.
 
-The project trains seven horizon-specific forecasts for `t+1` through `t+7`.
+### 5. Ensemble prediction
 
-- **XGBoost:** separate regressors for each forecast horizon, with model depth selected through walk-forward validation.
-- **GRU:** a recurrent neural network trained on normalized sequences and configured for multi-horizon output.
-- **Ensemble:** combines XGBoost and GRU log-change predictions using horizon-specific weights selected from validation predictions.
-
-The cross-validation folds use historical years 2021, 2022, and 2023. The 2024 period is used for validation, while 2025 onward is treated as the held-out test period in the included snapshot.
-
-### 5. Evaluation
-
-The pipeline reports model performance by split, model, commodity, and horizon. Metrics and supporting tables include:
-
-- MAE — Mean Absolute Error
-- RMSE — Root Mean Squared Error
-- MAPE — Mean Absolute Percentage Error
-- WAPE — Weighted Absolute Percentage Error
-- MASE — Mean Absolute Scaled Error where available
-
-Evaluation charts are written under `outputs/charts/` and `outputs/vegetables/reports/charts/`.
-
-## Main outputs
-
-The included snapshot contains representative outputs from a completed run:
+XGBoost and GRU predictions are combined using a separate weight for each forecast horizon. The latest vegetable run selected the following XGBoost weights:
 
 ```text
-outputs/
-├── kvpi/
-│   ├── kvpi_7day_forecast.csv
-│   ├── kvpi_7day_forecast.xlsx
-│   ├── kvpi_all_items_daily.csv
-│   ├── kvpi_all_items_basket.csv
-│   ├── kvpi_model_metrics.csv
-│   └── training_run.json
-├── vegetables/
-│   ├── forecast_export.csv
-│   ├── forecast_v2/
-│   │   ├── vegetable_7day_forecast.csv
-│   │   ├── vegetable_7day_forecast.xlsx
-│   │   ├── model_metrics.csv
-│   │   ├── train_cv_scores.csv
-│   │   └── training_run.json
-│   ├── preprocessed/
-│   │   ├── feature panels and cleaned tables
-│   │   └── preprocessing charts
-│   └── reports/
-│       ├── BazaarBhau_Model_Report.md
-│       ├── forecast summaries
-│       ├── evaluation metrics
-│       └── presentation charts
-└── charts/
-    ├── preprocessing charts
-    ├── forecast charts
-    └── evaluation charts
+horizon 1: 0.45
+horizon 2: 0.45
+horizon 3: 0.45
+horizon 4: 0.50
+horizon 5: 0.60
+horizon 6: 0.65
+horizon 7: 0.70
 ```
 
-The trained artifacts are stored under `models/`, including XGBoost/joblib files, GRU/PyTorch files, ensemble weights, scalers, and JSON configurations. These artifacts allow the included forecast scripts to run without retraining, provided the matching data and Python dependencies are available.
+The KVPI workflow uses its own horizon-specific weights, which are recorded in `outputs/kvpi/training_run.json`.
 
-## Re-running from fresh data
+## Outputs
 
-To retrain the project with new source data:
+### KVPI outputs
 
-1. Replace or update the CSV files in `data/` while keeping their expected column names.
-2. Review the crop names in `code/vegetable/vegetable_pipeline.py`.
-3. Run preprocessing and training from the repository root.
-4. Review the generated metrics and logs before using the forecast files.
-5. Confirm that the latest data date and forecast origin are recorded in the generated `training_run.json` files.
+`outputs/kvpi/` contains:
 
-The model files in this repository are a snapshot and should be regenerated when the data schema, crop list, or feature logic changes.
+- `kvpi_7day_forecast.csv` and `.xlsx` — seven-day index forecasts
+- `kvpi_all_items_daily.csv` — daily calculated index and coverage
+- `kvpi_all_items_basket.csv` — item base-price and entry information
+- `kvpi_model_metrics.csv` — validation and test metrics
+- `train_cv_scores.csv` — cross-validation scores
+- `basket_audit.json` — included/excluded item audit
+- `training_run.json` — run metadata and reproducibility details
 
-## Reproducibility notes
+### Vegetable outputs
 
-- Random seeds are set in the GRU and XGBoost workflows where applicable.
-- Model outputs depend on the installed versions of PyTorch, XGBoost, pandas, NumPy, and statsmodels.
-- Forecasts are sensitive to missing observations, commodity-name spelling, units, and the latest source date.
-- The index methodology is affected by item availability and the seven-day carry-forward rule.
-- This project is for research and analysis. Forecasts should be reviewed against current market conditions before being used for operational or financial decisions.
+`outputs/vegetables/forecast_v2/` contains:
 
-## Troubleshooting
+- `vegetable_7day_forecast.csv` and `.xlsx` — forecasts for the five selected vegetables
+- `feature_panel.csv` — prepared feature data
+- `model_metrics.csv` — metrics by split, model, commodity, and horizon
+- `train_cv_scores.csv` — walk-forward validation scores
+- `training_run.json` — data date, feature list, selected model settings, and ensemble weights
 
-### Import or dependency errors
+### Charts and logs
 
-Activate the virtual environment and reinstall the declared requirements:
+- `outputs/charts/` contains index history, coverage, forecast, and evaluation charts.
+- `outputs/logs/` contains preprocessing, index, vegetable, chart, and test logs.
+
+## Validation and evaluation
+
+The project evaluates forecast performance with the following metrics where applicable:
+
+- **MAE:** Mean Absolute Error
+- **RMSE:** Root Mean Squared Error
+- **MAPE:** Mean Absolute Percentage Error
+- **WAPE:** Weighted Absolute Percentage Error
+- **MASE:** Mean Absolute Scaled Error
+
+The included artifact test suite checks that:
+
+- all index basket items are valid
+- the 2014 index base-year mean equals 100
+- index forecasts contain seven valid horizons
+- all five vegetable series contain seven valid horizons
+- forecast dates match their horizon offsets
+- required model files exist
+- forbidden weather features are not present in the vegetable training metadata
+
+Run the checks with:
 
 ```bash
-python -m pip install --upgrade -r requirements.txt
+python code/vegetable/test_pipeline.py
 ```
 
-### Missing commodity errors
+## Updating the data and retraining
 
-Check that the commodity names in the raw CSV match the names listed in `CROPS` inside `code/vegetable/vegetable_pipeline.py`.
+1. Replace the relevant CSV files under `data/` while preserving the expected column names.
+2. Confirm the crop names in `code/vegetable/vegetable_pipeline.py` match the new data.
+3. Run the preprocessing stage.
+4. Run the index and vegetable training stages.
+5. Review generated metrics, charts, and `training_run.json` metadata.
+6. Use the new forecast files only after checking the latest source date and model logs.
 
-### Empty validation fold or unavailable features
+The checked-in model files are a snapshot. Retrain them whenever the input data, feature schema, crop list, or model code changes.
 
-Check the date range and completeness of the input CSV files. The pipeline requires enough historical observations for the configured lookback, seven-day horizon, rolling windows, and validation periods.
+## Reproducibility and limitations
 
-### Stale or incompatible models
+- Forecast quality depends on the completeness and consistency of the market-price history.
+- Commodity-name spelling and unit changes can affect eligibility and model inputs.
+- The KVPI can change when item availability changes because the index uses available item relatives and a seven-day carry-forward rule.
+- Results can vary slightly across library versions and hardware environments.
+- This is a research and analysis project, not financial or operational advice. Review forecasts against current market conditions before making decisions.
 
-Delete or move the relevant files under `models/` and rerun the appropriate training stage. Do not use an old model artifact after changing the feature schema without retraining.
+## Data and licensing note
 
-## License and data usage
-
-No separate software license is declared in the uploaded project. Before redistributing the included market, weather, fuel, or festival data, verify the terms under which each dataset was obtained. Add a project license and dataset citations before publishing a public release.
-
-## Technical documentation
-
-For the shorter pipeline-specific notes, see [`docs/vegetable_pipeline.md`](docs/vegetable_pipeline.md). The generated model report is available at [`outputs/vegetables/reports/BazaarBhau_Model_Report.md`](outputs/vegetables/reports/BazaarBhau_Model_Report.md).
+No separate software license is declared in the uploaded project. Before redistributing the included market, fuel, or festival data, verify the terms under which each dataset was obtained. Add appropriate dataset citations and a project license before making a public release.

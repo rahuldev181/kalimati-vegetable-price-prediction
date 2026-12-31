@@ -1,9 +1,9 @@
-# Python cache and compiled files
+# Python caches and compiled files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Virtual environments and local Python metadata
+# Virtual environments
 .venv/
 venv/
 env/
@@ -20,11 +20,6 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Temporary notebooks, checkpoints, and local scratch files
 .ipynb_checkpoints/
 *.tmp
 *.swp
-
-# Keep the uploaded data, trained models, reports, charts, and logs tracked.
-# They are part of this repository's reproducible project snapshot.
