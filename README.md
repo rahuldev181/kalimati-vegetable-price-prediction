@@ -49,7 +49,7 @@ The supplied data covers Kalimati market prices from 2014-01-01 through 2026-06-
 
 ## Installation
 
-Python 3.11 is recommended. Create an isolated environment and install the dependencies:
+Python 3.11 or a newer supported Python version is recommended. The dependency range includes TensorFlow 2.20–2.22, which is compatible with current Kaggle notebook runtimes. Create an isolated environment and install the dependencies:
 
 ```bash
 python3.11 -m venv .venv
