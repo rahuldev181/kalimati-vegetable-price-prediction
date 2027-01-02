@@ -42,10 +42,10 @@ The supplied data covers Kalimati market prices from 2014-01-01 through 2026-06-
 │   └── forecasting.py
 ├── tests/
 │   └── test_pipeline.py         # Synthetic-data end-to-end self-check
-├── data/raw/                    # Supplied source datasets
-├── artifacts/                   # Trained models and training metadata
-└── results/                     # Generated predictions, metrics, charts, and reports
+└── data/raw/                    # Supplied source datasets
 ```
+
+Running the pipeline generates `artifacts/` and `results/` locally. Both output directories are ignored by Git.
 
 ## Installation
 
@@ -68,7 +68,7 @@ Run the complete training and evaluation workflow:
 python pipeline.py train
 ```
 
-Generate the latest seven-day forecast using the saved artifacts:
+After training, generate the latest seven-day forecast using the saved artifacts:
 
 ```bash
 python pipeline.py predict
@@ -105,7 +105,7 @@ The raw datasets supplied with this repository are retained under `data/raw/`. I
 
 ## Reproducibility and limitations
 
-The project is designed for offline research and demonstration. Forecast quality depends on the coverage and consistency of the supplied market data, fuel prices, and festival calendar. The saved models in `artifacts/` correspond to the included data and configuration; retrain them after changing the source data or important settings. Forecasts should be treated as analytical estimates rather than guaranteed market prices.
+The project is designed for offline research and demonstration. Forecast quality depends on the coverage and consistency of the supplied market data, fuel prices, and festival calendar. Model files and training metadata are generated under `artifacts/` during training; retrain them after changing the source data or important settings. Forecasts should be treated as analytical estimates rather than guaranteed market prices.
 
 ## License
 
