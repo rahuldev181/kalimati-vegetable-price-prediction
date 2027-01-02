@@ -1,25 +1,29 @@
-# Python caches and compiled files
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv/
 venv/
 env/
-.Python
-*.egg-info/
+ENV/
 
-# Local secrets and environment configuration
+# Local configuration and secrets
 .env
 .env.*
 !.env.example
 
-# Local editor and operating-system files
+# Editors and operating systems
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-.ipynb_checkpoints/
+
+# Temporary files
 *.tmp
-*.swp
+*.temp
+*.log
