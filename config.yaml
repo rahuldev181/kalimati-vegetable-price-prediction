@@ -1,0 +1,203 @@
+project:
+  name: "Five-Vegetable Seven-Day Price Forecast"
+  random_seed: 42
+  python_version: "3.11"
+
+paths:
+  raw_dataset: "data/raw/kalimati_2014_today_English_cleaned.csv"
+  festival_dataset: "data/raw/Nepal_Calendar_Festivals_2070-2083.csv"
+  fuel_dataset: "data/raw/Nepal_Fuel_Prices_Merged.csv"
+  output_root: "results"
+  artifact_root: "artifacts"
+
+dataset:
+  date_column: "Date"
+  commodity_column: "Commodity"
+  unit_column: "Unit"
+  price_columns:
+    min: "MinPrice"
+    max: "MaxPrice"
+    average: "AvgPrice"
+  vegetables:
+    - "Potato Red(Long)"
+    - "Cauli Local"
+    - "Cabbage(Local)"
+    - "Brinjal Long"
+    - "Carrot(Local)"
+  historical_period:
+    start: "2015-01-01"
+    end: "2025-12-31"
+  frequency: "daily"
+  unit: "KG"
+
+preprocessing:
+  date_formats:
+    - "%Y-%m-%d"
+    - "%Y/%m/%d"
+    - "%d-%m-%Y"
+    - "%d/%m/%Y"
+  duplicate:
+    exact: "drop_after_logging"
+    date_commodity:
+      identical: "keep_one"
+      conflicting: "preserve_for_manual_review"
+  missing:
+    strategy: "forward_fill"
+    limit_days: 7
+    alternatives:
+      - "time_interpolation"
+      - "linear_interpolation"
+      - "median"
+      - "seasonal"
+    preserve_observed_targets: true
+  zero_values:
+    strategy: "preserve_with_flag"
+    treat_as_missing: false
+  negative_values:
+    strategy: "preserve_for_review"
+  outliers:
+    methods:
+      - "iqr"
+      - "robust_z"
+      - "rolling_median"
+    iqr_multiplier: 1.5
+    robust_z_threshold: 3.5
+    rolling_window: 30
+    rolling_median_multiplier: 3.5
+    correction: "none"
+  scaling:
+    method: "RobustScaler"
+    available:
+      - "StandardScaler"
+      - "MinMaxScaler"
+      - "RobustScaler"
+    fit_on_training_only: true
+
+splitting:
+  train_ratio: 0.80
+  validation_ratio: 0.10
+  test_ratio: 0.10
+  chronological: true
+  prevent_window_crossing: true
+  method: "rolling_origin_expanding_window"
+  gap_days: 7
+
+features:
+  temporal:
+    year: true
+    month: true
+    day: true
+    day_of_year: true
+    week_of_year: true
+    quarter: true
+    day_of_week: true
+    weekend: true
+    month_sin_cos: true
+    weekday_sin_cos: true
+    annual_sin_cos: true
+  lags:
+    - 1
+    - 2
+    - 3
+    - 7
+    - 14
+    - 21
+    - 30
+    - 60
+    - 90
+  rolling_windows:
+    - 7
+    - 14
+    - 30
+    - 60
+  stl:
+    enabled: true
+    weekly_period: 7
+    annual_period: 365
+    robust: true
+    causal_only: true
+  cross_vegetable:
+    enabled: true
+    lag: 1
+    include_ratio: true
+    include_difference: true
+    include_movement: true
+  external:
+    festivals: true
+    fuel: true
+  selection:
+    correlation_threshold: 0.95
+    mutual_information: true
+    xgboost_importance: true
+    permutation_importance: true
+    test_data_for_selection: false
+
+forecasting:
+  horizon: 7
+  expected_predictions_per_origin: 35
+  output_columns:
+    - "Date"
+    - "Vegetable"
+    - "GRU"
+    - "XGBoost"
+    - "Stacking"
+
+modeling:
+  gru:
+    sequence_length: 30
+    hidden_units:
+      - 64
+      - 32
+    dropout: 0.2
+    dense_units: 32
+    learning_rate: 0.001
+    batch_size: 64
+    epochs: 200
+    early_stopping_patience: 20
+    learning_rate_schedule: "ReduceLROnPlateau"
+  xgboost:
+    n_estimators: 1000
+    max_depth: 5
+    learning_rate: 0.02
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 3
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    early_stopping_rounds: 50
+  stacking:
+    meta_model: "Ridge"
+    ridge_alpha: 1.0
+    folds: 3
+    per_horizon: true
+    temporally_valid_oof: true
+
+evaluation:
+  metrics:
+    - "MAE"
+    - "RMSE"
+    - "MAPE"
+    - "sMAPE"
+    - "WAPE"
+    - "R2"
+  levels:
+    - "overall"
+    - "per_vegetable"
+    - "per_model"
+    - "per_forecast_day"
+    - "vegetable_forecast_day"
+
+artifacts:
+  models:
+    gru: "artifacts/models/gru_model.keras"
+    xgboost: "artifacts/models/xgboost_model.json"
+    stacking: "artifacts/models/stacking_model.joblib"
+  scalers:
+    price: "artifacts/scalers/price_scaler.pkl"
+    feature: "artifacts/scalers/feature_scaler.pkl"
+  metadata:
+    model_config: "artifacts/metadata/model_config.json"
+    feature_columns: "artifacts/metadata/feature_columns.json"
+    dataset_info: "artifacts/metadata/dataset_info.json"
+    training_info: "artifacts/metadata/training_info.json"
+    split_info: "artifacts/metadata/split_info.json"
