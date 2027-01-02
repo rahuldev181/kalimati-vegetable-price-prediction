@@ -1,8 +1,0 @@
-{
-  "samples": {
-    "train": 13928,
-    "validation": 1800,
-    "test": 1812
-  },
-  "gru_seconds": 103.73060732800002
-}

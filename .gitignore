@@ -27,3 +27,7 @@ Thumbs.db
 *.tmp
 *.temp
 *.log
+
+# Generated models, metadata, predictions, metrics, charts, and reports
+artifacts/
+results/
